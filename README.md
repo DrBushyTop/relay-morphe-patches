@@ -48,6 +48,9 @@ Extra [Morphe](https://morphe.software) patches for Relay for Reddit, made to be
   starts it muted). The host's API no longer gives Relay's own API key the video files, so the patch uses
   the anonymous access the host's website uses. When the original can't be loaded (removed, or the host is
   down), Reddit's silent copy plays as before.
+  **Not compatible with patcheddit 2.3.0 or later**, whose "Fix Redgifs API" patch changes the same code in
+  Relay: with both selected, patching stops with "Unsupported Relay Redgifs preview flag". Leave one of the
+  two out.
 - **Fix video crashes**: Relay crashed on a post whose video has no URL (opening the post's More menu,
   for one), and when the video controls button was tapped before a video loaded.
 - **Fix share links after login refresh**: Patcheddit's fix for share links (`reddit.com/r/.../s/...`) asks
