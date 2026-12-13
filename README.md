@@ -96,7 +96,7 @@ Add both sources to Morphe Manager, then patch Relay with patcheddit's patches a
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.8.0](https://github.com/DrBushyTop/relay-morphe-patches/releases/tag/v1.8.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;18 patches total
+> **[v1.8.1](https://github.com/DrBushyTop/relay-morphe-patches/releases/tag/v1.8.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;18 patches total
 <details open>
 <summary>📦 Relay for Reddit&nbsp;&nbsp;•&nbsp;&nbsp;9 patches</summary>
 <br>
@@ -110,7 +110,7 @@ Add both sources to Morphe Manager, then patch Relay with patcheddit's patches a
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
-| [Fix GIF sound](#fix-gif-sound) | Plays GIF videos from the site that hosts them, with sound, instead of Reddit's silent copy. When the original can't be loaded, Reddit's copy plays as before. |  |
+| [Fix GIF sound](#fix-gif-sound) | Plays GIF videos from the site that hosts them, with sound, instead of Reddit's silent copy. When the original can't be loaded, Reddit's copy plays as before. Don't use it together with patcheddit 2.3.0 or later: its "Fix Redgifs API" patch changes the same code, and patching stops with an error. Leave one of the two out. |  |
 | [Fix share links after login refresh](#fix-share-links-after-login-refresh) | Makes patcheddit's share link fix (reddit.com/r/.../s/...) keep working once Relay has renewed its login. Until now, links then failed with "Failed to resolve" and opened in the browser, because patcheddit sent Reddit the token Relay renews its login with, which Reddit blocks. Does nothing without patcheddit's patch. |  |
 | [Fix video crashes](#fix-video-crashes) | Stops Relay from crashing on a post whose video has no URL (when the post's More menu opens, for one) and when the video controls button is tapped before a video loads. |  |
 | [Night theme like OLED, grey in dim light](#night-theme-like-oled-grey-in-dim-light) | Makes the Night theme look like Night (OLED), except at very low brightness, where its blacks turn dark grey. For vivo phones with an adaptive refresh rate: they hold a mostly black screen at 60 Hz in dim light, which uses more battery than the grey. Night (OLED) is not changed. |  |
@@ -135,7 +135,7 @@ Add both sources to Morphe Manager, then patch Relay with patcheddit's patches a
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
-| [Fix GIF sound](#fix-gif-sound) | Plays GIF videos from the site that hosts them, with sound, instead of Reddit's silent copy. When the original can't be loaded, Reddit's copy plays as before. |  |
+| [Fix GIF sound](#fix-gif-sound) | Plays GIF videos from the site that hosts them, with sound, instead of Reddit's silent copy. When the original can't be loaded, Reddit's copy plays as before. Don't use it together with patcheddit 2.3.0 or later: its "Fix Redgifs API" patch changes the same code, and patching stops with an error. Leave one of the two out. |  |
 | [Fix share links after login refresh](#fix-share-links-after-login-refresh) | Makes patcheddit's share link fix (reddit.com/r/.../s/...) keep working once Relay has renewed its login. Until now, links then failed with "Failed to resolve" and opened in the browser, because patcheddit sent Reddit the token Relay renews its login with, which Reddit blocks. Does nothing without patcheddit's patch. |  |
 | [Fix video crashes](#fix-video-crashes) | Stops Relay from crashing on a post whose video has no URL (when the post's More menu opens, for one) and when the video controls button is tapped before a video loads. |  |
 | [Night theme like OLED, grey in dim light](#night-theme-like-oled-grey-in-dim-light) | Makes the Night theme look like Night (OLED), except at very low brightness, where its blacks turn dark grey. For vivo phones with an adaptive refresh rate: they hold a mostly black screen at 60 Hz in dim light, which uses more battery than the grey. Night (OLED) is not changed. |  |
