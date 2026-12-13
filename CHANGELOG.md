@@ -1,3 +1,9 @@
+## [1.9.0](https://github.com/DrBushyTop/relay-morphe-patches/compare/v1.8.1...v1.9.0) (2026-12-13)
+
+### ✨ New Features
+
+* Show NSFW subreddits in the subreddit search box's suggestions again ([7f4d841](https://github.com/DrBushyTop/relay-morphe-patches/commit/7f4d84113f23fc509edf55f7446f663a761f0574))
+
 ## [1.8.1](https://github.com/DrBushyTop/relay-morphe-patches/compare/v1.8.0...v1.8.1) (2026-12-13)
 
 ### 🐛 Bug Fixes
