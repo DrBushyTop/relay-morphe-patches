@@ -72,6 +72,13 @@ Extra [Morphe](https://morphe.software) patches for Relay for Reddit, made to be
     Reddit's subreddit search; `scripts/nsfw-subreddits.py` rebuilds it. It needs an account with NSFW
     content turned on.
   - A pick that has since been banned or made private is skipped, and another one is picked.
+- **Show NSFW subreddit suggestions**: Reddit's subreddit suggestions (shown while a
+  name is typed in the Subreddits sheet) leave NSFW subreddits out until the typed text reads as NSFW:
+  `hen` or `realg` gave none, so they seemed to need five or more letters. Reddit's full subreddit search
+  still finds them. When Relay's **Show NSFW content** setting is on, that search now runs alongside the
+  suggestions, and the NSFW subreddits whose names start with the typed text are added (the 10 with the
+  most subscribers). Reddit's own suggestions all stay, and the list is ordered by subscribers. With the
+  setting off, nothing changes and no extra request is made.
 - **Reject ad consent**: Relay's free version asks for consent to ad cookies and personal data with
   Google's consent form. The form now never shows, and Relay stores the answer "Reject all" gives: no
   consent and no legitimate interest for any purpose, special feature or vendor (IAB list and Google's
