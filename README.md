@@ -53,6 +53,10 @@ Extra [Morphe](https://morphe.software) patches for Relay for Reddit, made to be
   two out.
 - **Fix video crashes**: Relay crashed on a post whose video has no URL (opening the post's More menu,
   for one), and when the video controls button was tapped before a video loaded.
+- **Fix Imgur album links**: Imgur's newer album and gallery links have the post's title before the ID
+  (`imgur.com/gallery/gospel-of-supply-side-jesus-bCqRp`). Relay asked Imgur for an album with that whole
+  name, Imgur answered 404, and the media viewer stayed empty. Relay now asks for the ID at the end
+  (`bCqRp`). Links without a title work as before.
 - **Fix share links after login refresh**: Patcheddit's fix for share links (`reddit.com/r/.../s/...`) asks
   Reddit where the link points, with Relay's login. But it is handed the token Relay renews its login with,
   not the login itself, and Reddit blocks requests that send it. That token only reaches patcheddit once
