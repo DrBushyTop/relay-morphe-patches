@@ -53,6 +53,9 @@ Extra [Morphe](https://morphe.software) patches for Relay for Reddit, made to be
   two out.
 - **Fix video crashes**: Relay crashed on a post whose video has no URL (opening the post's More menu,
   for one), and when the video controls button was tapped before a video loaded.
+- **Open Reddit video links in the player**: When you tap a `v.redd.it`, `vcf.redd.it` or
+  `reddit.com/video/` link in another app, Relay opens the video in its own player. This skips the
+  Reddit page that can show a network block or leave an empty comments screen behind when you go back.
 - **Fix Imgur album links**: Imgur's newer album and gallery links have the post's title before the ID
   (`imgur.com/gallery/gospel-of-supply-side-jesus-bCqRp`). Relay asked Imgur for an album with that whole
   name, Imgur answered 404, and the media viewer stayed empty. Relay now asks for the ID at the end
