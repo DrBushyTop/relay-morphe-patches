@@ -2,10 +2,58 @@ package app.drbushytop.extension.relay;
 
 import org.junit.Test;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+
+import reddit.news.oauth.reddit.model.RedditListing;
+import reddit.news.oauth.reddit.model.RedditResponse;
+import reddit.news.oauth.reddit.model.links.RedditLink;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 public class RedditVideoLinksTest {
+    private static RedditLink upload(String id, String url) {
+        RedditLink post = new RedditLink();
+        post.id = id;
+        post.url = url;
+        post.isVideo = true;
+        return post;
+    }
+
+    private static RedditResponse results(Object... posts) {
+        RedditListing listing = new RedditListing();
+        listing.children = Arrays.asList(posts);
+        RedditResponse response = new RedditResponse();
+        response.data = listing;
+        return response;
+    }
+
+    @Test
+    public void backUsesTheOriginalUploadEvenWhenACrosspostRanksHigher() {
+        String url = "https://v.redd.it/sqnrt52csvai1";
+        RedditLink original = upload("1yy20ae", url);
+        RedditLink crosspost = upload("other", url);
+        crosspost.crossposts = new ArrayList<>();
+        crosspost.crossposts.add(original);
+        RedditLink link = upload("link", url);
+        link.isVideo = false;
+        assertNull(RedditVideoLinks.postId(results(crosspost, link), "sqnrt52csvai1"));
+        assertEquals("1yy20ae", RedditVideoLinks.postId(
+                results(crosspost, link, upload("partial", url + "z"), original), "sqnrt52csvai1"));
+    }
+
+    @Test
+    public void skipsMissingUnrelatedAndAmbiguousThreads() {
+        assertNull(RedditVideoLinks.postId(null, "abc"));
+        assertNull(RedditVideoLinks.postId(new RedditResponse(), "abc"));
+        assertNull(RedditVideoLinks.postId(results(), "abc"));
+        assertNull(RedditVideoLinks.postId(results(null, upload("id", "https://example.com/abc"),
+                upload("../id", "https://v.redd.it/abc")), "abc"));
+        assertNull(RedditVideoLinks.postId(results(upload("one", "https://v.redd.it/abc"),
+                upload("two", "https://vcf.redd.it/abc/")), "abc"));
+    }
+
     @Test
     public void directLinkAndRedditRedirectOpenTheSameVideo() {
         String video = "https://v.redd.it/sqnrt52csvai1";
