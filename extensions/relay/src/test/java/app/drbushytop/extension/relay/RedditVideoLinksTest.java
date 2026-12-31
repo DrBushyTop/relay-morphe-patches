@@ -29,18 +29,42 @@ public class RedditVideoLinksTest {
         return response;
     }
 
+    private static RedditLink crosspost(String id, RedditLink original) {
+        RedditLink post = upload(id, original.url);
+        post.isVideo = false;
+        post.crossposts = new ArrayList<>();
+        post.crossposts.add(original);
+        return post;
+    }
+
     @Test
     public void backUsesTheOriginalUploadEvenWhenACrosspostRanksHigher() {
         String url = "https://v.redd.it/sqnrt52csvai1";
         RedditLink original = upload("1yy20ae", url);
-        RedditLink crosspost = upload("other", url);
-        crosspost.crossposts = new ArrayList<>();
-        crosspost.crossposts.add(original);
+        RedditLink crosspost = crosspost("other", original);
         RedditLink link = upload("link", url);
         link.isVideo = false;
-        assertNull(RedditVideoLinks.postId(results(crosspost, link), "sqnrt52csvai1"));
+        assertNull(RedditVideoLinks.postId(results(link), "sqnrt52csvai1"));
         assertEquals("1yy20ae", RedditVideoLinks.postId(
                 results(crosspost, link, upload("partial", url + "z"), original), "sqnrt52csvai1"));
+    }
+
+    @Test
+    public void findsTheOriginalWhenOnlyCrosspostsRemainInSearch() {
+        RedditLink original = upload("1yy20ae", "https://v.redd.it/sqnrt52csvai1");
+        RedditResponse hits = results(crosspost("1yy7jqw", original), crosspost("1yy56pv", original),
+                crosspost("1yy2bmn", original), crosspost("1yy481q", original));
+        assertEquals("1yy20ae", RedditVideoLinks.postId(hits, "sqnrt52csvai1"));
+    }
+
+    @Test
+    public void neverUsesACrosspostsOwnIdOrGuessesBetweenParents() {
+        RedditLink first = crosspost("one", upload("parent1", "https://v.redd.it/abc"));
+        RedditLink second = crosspost("two", upload("parent2", "https://v.redd.it/abc"));
+        assertNull(RedditVideoLinks.postId(results(first, second), "abc"));
+        first.isVideo = true;
+        first.crossposts.get(0).url = "https://v.redd.it/other";
+        assertNull(RedditVideoLinks.postId(results(first), "abc"));
     }
 
     @Test

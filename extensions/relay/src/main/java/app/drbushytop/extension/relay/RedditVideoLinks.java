@@ -87,8 +87,14 @@ public final class RedditVideoLinks {
         for (Object child : listing.children) {
             if (!(child instanceof RedditLink)) continue;
             RedditLink post = (RedditLink) child;
+            // A removed post can disappear from search while its comments remain accessible.
+            // Reddit includes the original upload in each crosspost's crosspost_parent_list.
+            if (post.crossposts != null && !post.crossposts.isEmpty()) {
+                if (post.crossposts.size() != 1) continue;
+                post = post.crossposts.get(0);
+                if (post == null || (post.crossposts != null && !post.crossposts.isEmpty())) continue;
+            }
             if (!post.isVideo || post.url == null || post.id == null || !post.id.matches("[a-z0-9]+")) continue;
-            if (post.crossposts != null && !post.crossposts.isEmpty()) continue;
             Matcher match = VIDEO.matcher(post.url);
             if (!match.matches() || !videoId.equals(match.group(2))) continue;
             if (id != null && !id.equals(post.id)) return null;
