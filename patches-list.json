@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "patches": [
     {
       "name": "Fix GIF sound",
@@ -274,7 +274,7 @@
     },
     {
       "name": "Open Reddit video links in the player",
-      "description": "Opens v.redd.it and reddit.com/video links from other apps in Relay's video player. Reddit can block the page Relay tries to load, leaving an empty comments screen.",
+      "description": "Opens v.redd.it and reddit.com/video links from other apps in Relay's video player. When Relay finds the original post, pressing Back opens its comments.",
       "default": true,
       "category": null,
       "compatiblePackages": [

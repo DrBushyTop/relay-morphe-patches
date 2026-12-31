@@ -1,3 +1,9 @@
+## [1.12.0](https://github.com/DrBushyTop/relay-morphe-patches/compare/v1.11.0...v1.12.0) (2026-12-31)
+
+### ✨ New Features
+
+* Open the original Reddit thread on Back after playing a shared video ([9b76fd2](https://github.com/DrBushyTop/relay-morphe-patches/commit/9b76fd2b720a60d986c24b420f944cd6ebeba744))
+
 ## [1.11.0](https://github.com/DrBushyTop/relay-morphe-patches/compare/v1.10.0...v1.11.0) (2026-12-31)
 
 ### ✨ New Features
