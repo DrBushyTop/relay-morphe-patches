@@ -1,3 +1,9 @@
+## [1.11.0](https://github.com/DrBushyTop/relay-morphe-patches/compare/v1.10.0...v1.11.0) (2026-12-31)
+
+### ✨ New Features
+
+* Open Reddit video links from other apps in Relay's player ([f21352a](https://github.com/DrBushyTop/relay-morphe-patches/commit/f21352acb9182c4d7e8784879b25daa75998a8de))
+
 ## [1.10.0](https://github.com/DrBushyTop/relay-morphe-patches/compare/v1.9.0...v1.10.0) (2026-12-15)
 
 ### ✨ New Features
