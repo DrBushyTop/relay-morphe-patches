@@ -1,3 +1,9 @@
+## [1.12.1](https://github.com/DrBushyTop/relay-morphe-patches/compare/v1.12.0...v1.12.1) (2026-12-31)
+
+### 🐛 Bug Fixes
+
+* Find the original video thread when Reddit search returns only crossposts ([62c088c](https://github.com/DrBushyTop/relay-morphe-patches/commit/62c088c82e539ed8e1d8e28ddbc8a2149fc1b017))
+
 ## [1.12.0](https://github.com/DrBushyTop/relay-morphe-patches/compare/v1.11.0...v1.12.0) (2026-12-31)
 
 ### ✨ New Features
