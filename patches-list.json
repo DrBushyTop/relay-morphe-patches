@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.12.1",
+  "version": "1.13.0",
   "patches": [
     {
       "name": "Fix GIF sound",
@@ -229,7 +229,7 @@
     },
     {
       "name": "Open Reddit images in the image viewer",
-      "description": "Opens i.redd.it and preview.redd.it images (.jpeg, .webp, ...) in Relay's image viewer. Relay only recognised .jpg and .png, so these went to the browser, which Reddit now redirects to the comment thread. Also plays Reddit's MP4 copies of GIFs in Relay's video player.",
+      "description": "Opens i.redd.it and preview.redd.it images in Relay's viewer, including links from other apps. Press Back on a shared image to read the original post when Relay finds it. Also plays Reddit's MP4 copies of GIFs in Relay's video player.",
       "default": true,
       "category": null,
       "compatiblePackages": [
