@@ -3,10 +3,13 @@ package app.drbushytop.extension.relay;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import java.io.UnsupportedEncodingException;
+import java.net.URLDecoder;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -20,14 +23,23 @@ import reddit.news.previews.RxBusPreviewIntent;
 import rx.schedulers.Schedulers;
 
 @SuppressWarnings("unused")
-public final class RedditVideoLinks {
-    private static final String VIDEO_ID = "app.drbushytop.videoId";
-    private static final String POST_ID = "app.drbushytop.videoPost";
+public final class RedditMediaLinks {
+    private static final String MEDIA_ID = "app.drbushytop.mediaId";
+    private static final String IS_VIDEO = "app.drbushytop.isVideo";
+    private static final String POST_ID = "app.drbushytop.mediaPost";
+    private static final String MEDIA_THREAD = "app.drbushytop.mediaThread";
     private static final Pattern VIDEO = Pattern.compile(
             "(?i)https?://(?:(v(?:cf)?\\.redd\\.it)/|(?:www\\.)?reddit\\.com/video/)"
                     + "([a-z0-9]{1,64})/?(?:[?#].*)?");
+    // A preview can prepend the post title and version to the original i.redd.it upload ID.
+    private static final Pattern IMAGE = Pattern.compile(
+            "(?i)https?://(?:preview\\.redd\\.it/(?:[a-z0-9_-]+-v[0-9]+-)?|i\\.redd\\.it/)([a-z0-9]{1,64})"
+                    + "\\.(?:jpe?g|png|webp)(?:[?#].*)?");
+    private static final Pattern VIDEO_FORMAT = Pattern.compile("(?i)[?&]format=mp4(?:[&#]|$)");
+    private static final Pattern MEDIA_PAGE = Pattern.compile(
+            "(?i)https?://(?:www\\.)?reddit\\.com/media/?\\?([^#]*)(?:#.*)?");
 
-    private RedditVideoLinks() {
+    private RedditMediaLinks() {
     }
 
     /** The player expects the video root and appends DASHPlaylist.mpd itself. */
@@ -39,44 +51,85 @@ public final class RedditVideoLinks {
         return "https://" + (host == null ? "v.redd.it" : host) + "/" + match.group(2);
     }
 
-    public static boolean open(Activity activity) {
+    /** A browser can follow Reddit's redirect before Android hands the link to Relay. */
+    static String imageUrl(String link) {
+        if (link == null) return null;
+        Matcher page = MEDIA_PAGE.matcher(link);
+        String url = page.matches() ? unwrapImage(page.group(1)) : link;
+        return mediaId(url, false) == null ? null : url;
+    }
+
+    private static String unwrapImage(String query) {
+        String url = null;
+        for (String param : query.split("&")) {
+            if (!param.startsWith("url=")) continue;
+            if (url != null) return null;
+            try {
+                // Decode only the wrapper. The image's signed query must stay intact.
+                url = URLDecoder.decode(param.substring(4), "UTF-8");
+            } catch (IllegalArgumentException | UnsupportedEncodingException e) {
+                return null;
+            }
+        }
+        return url;
+    }
+
+    public static boolean openVideo(Activity activity) {
+        return open(activity, true);
+    }
+
+    public static boolean openImage(Activity activity) {
+        return open(activity, false);
+    }
+
+    private static boolean open(Activity activity, boolean video) {
         Intent intent = activity.getIntent();
         if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return false;
-        String url = videoUrl(intent.getDataString());
+        String link = intent.getDataString();
+        String url = video ? videoUrl(link) : imageUrl(link);
         if (url == null) return false;
 
         // Same handoff as UrlLinkClickManager for a media link tapped inside Relay.
         Intent preview = new Intent().setClassName(activity, "reddit.news.previews.ActivityPreview");
-        preview.putExtra(VIDEO_ID, url.substring(url.lastIndexOf('/') + 1));
+        preview.putExtra(MEDIA_ID, mediaId(url, video));
+        preview.putExtra(IS_VIDEO, video);
         RxBusPreviewIntent.d().h(new RxBusPreviewIntent.Media(url));
         activity.startActivity(preview);
         return true;
     }
 
+    static String mediaId(String url, boolean video) {
+        if (url == null) return null;
+        if (!video && VIDEO_FORMAT.matcher(url).find()) return null;
+        Matcher match = (video ? VIDEO : IMAGE).matcher(url);
+        return match.matches() ? match.group(video ? 2 : 1) : null;
+    }
+
     /**
      * Relay's /api/info?url= request can fail even when Reddit search works. Search by
-     * media ID while the video starts. Keep the result on this preview's intent so a
-     * late reply cannot open a thread or carry over to the next video.
+     * media ID while the viewer starts. Keep the result on this preview's intent so a
+     * late reply cannot open a thread or carry over to the next preview.
      */
     public static void lookup(Activity player, RedditApi api) {
         Intent intent = player.getIntent();
-        String videoId = intent.getStringExtra(VIDEO_ID);
-        if (videoId == null || intent.hasExtra(POST_ID)) return;
+        String mediaId = intent.getStringExtra(MEDIA_ID);
+        if (mediaId == null || intent.hasExtra(POST_ID)) return;
+        boolean video = intent.getBooleanExtra(IS_VIDEO, false);
 
         Map<String, String> params = new HashMap<>();
-        params.put("q", "url:" + videoId);
+        params.put("q", "url:" + mediaId);
         params.put("type", "link");
         params.put("limit", "25");
         api.getListing("search", params).U(Schedulers.d()).T(result -> {
-            String id = postId(result, videoId);
+            String id = postId(result, mediaId, video);
             if (id != null) {
                 new Handler(Looper.getMainLooper()).post(() -> intent.putExtra(POST_ID, id));
             }
-        }, error -> Log.w("RelayVideoLinks", "Video post lookup failed: " + error.getClass().getSimpleName()));
+        }, error -> Log.w("RelayMediaLinks", "Post lookup failed: " + error.getClass().getSimpleName()));
     }
 
     /** Search can return crossposts and partial URL matches. Only trust one original upload. */
-    static String postId(Object result, String videoId) {
+    static String postId(Object result, String mediaId, boolean video) {
         if (!(result instanceof RedditResponse)) return null;
         Object data = ((RedditResponse) result).data;
         if (!(data instanceof RedditListing)) return null;
@@ -94,9 +147,8 @@ public final class RedditVideoLinks {
                 post = post.crossposts.get(0);
                 if (post == null || (post.crossposts != null && !post.crossposts.isEmpty())) continue;
             }
-            if (!post.isVideo || post.url == null || post.id == null || !post.id.matches("[a-z0-9]+")) continue;
-            Matcher match = VIDEO.matcher(post.url);
-            if (!match.matches() || !videoId.equals(match.group(2))) continue;
+            if (post.isVideo != video || post.id == null || !post.id.matches("[a-z0-9]+")) continue;
+            if (!mediaId.equals(mediaId(post.url, video))) continue;
             if (id != null && !id.equals(post.id)) return null;
             id = post.id;
         }
@@ -110,6 +162,12 @@ public final class RedditVideoLinks {
         if (id == null) return;
         intent.removeExtra(POST_ID);
         player.startActivity(new Intent().setClassName(player, "reddit.news.WebAndComments")
+                .putExtra(MEDIA_THREAD, true)
                 .setData(Uri.parse("https://www.reddit.com/comments/" + id)));
+    }
+
+    public static boolean isMediaThread(Bundle arguments) {
+        Intent intent = arguments == null ? null : arguments.getParcelable("intent");
+        return intent != null && intent.getBooleanExtra(MEDIA_THREAD, false);
     }
 }

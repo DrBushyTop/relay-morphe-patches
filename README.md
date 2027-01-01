@@ -5,10 +5,11 @@ Extra [Morphe](https://morphe.software) patches for Relay for Reddit, made to be
 
 ## ❓ About
 
-- **Open Reddit images in the image viewer**: Reddit now sends browsers that open an `i.redd.it` or
-  `preview.redd.it` link to the post page instead of the image. Relay only recognised `.jpg` and `.png`
-  links as images, so a `.jpeg`, `.webp` or `?format=mp4` link in a comment opened the whole thread in
-  the in-app browser. These links now open in Relay's own image and video viewer.
+- **Open Reddit images in the image viewer** opens `i.redd.it` and `preview.redd.it` images full screen
+  in Relay. This works for links in comments, links from other apps and Reddit's `reddit.com/media`
+  redirects. For images opened from another app, Relay searches for the original post. Press Back
+  to read its comments. If the search is still running or finds no clear match, Back closes the viewer.
+  Reddit's MP4 copies of GIFs in comments still open in Relay's video player.
 - **Show comment images inline**: Draws image and GIF links (Reddit uploads, Giphy and Imgur) inside the
   comment instead of as a bare link. Tapping one opens the full-screen viewer. A GIF opens as Reddit's MP4
   version, which has playback controls.
