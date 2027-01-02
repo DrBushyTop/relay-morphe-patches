@@ -45,7 +45,7 @@ public class RedditMediaLinksTest {
     public void leavesUnrelatedAndMalformedImageLinksAlone() {
         for (String link : new String[] {
                 null, "", "https://www.reddit.com/r/ProgrammerHumor/comments/1yyulok/demopanic/",
-                "https://preview.redd.it/abc.gif?format=mp4", "https://i.redd.it/abc.jpg?format=mp4",
+                "https://i.redd.it/abc.jpg?format=mp4",
                 "https://preview.redd.it.evil.example/abc.jpg", "https://preview.redd.it@evil.example/abc.jpg",
                 "https://www.reddit.com/media?url=https%3A%2F%2Fevil.example%2Fabc.jpeg",
                 "https://www.reddit.com/media?url=%zz", "https://www.reddit.com/media?url=a&url=" + PREVIEW,

@@ -2,8 +2,6 @@ package app.drbushytop.extension.relay;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.net.Uri;
-import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -27,14 +25,13 @@ public final class RedditMediaLinks {
     private static final String MEDIA_ID = "app.drbushytop.mediaId";
     private static final String IS_VIDEO = "app.drbushytop.isVideo";
     private static final String POST_ID = "app.drbushytop.mediaPost";
-    private static final String MEDIA_THREAD = "app.drbushytop.mediaThread";
     private static final Pattern VIDEO = Pattern.compile(
             "(?i)https?://(?:(v(?:cf)?\\.redd\\.it)/|(?:www\\.)?reddit\\.com/video/)"
                     + "([a-z0-9]{1,64})/?(?:[?#].*)?");
     // A preview can prepend the post title and version to the original i.redd.it upload ID.
     private static final Pattern IMAGE = Pattern.compile(
             "(?i)https?://(?:preview\\.redd\\.it/(?:[a-z0-9_-]+-v[0-9]+-)?|i\\.redd\\.it/)([a-z0-9]{1,64})"
-                    + "\\.(?:jpe?g|png|webp)(?:[?#].*)?");
+                    + "\\.(jpe?g|png|webp|gif)(?:[?#].*)?");
     private static final Pattern VIDEO_FORMAT = Pattern.compile("(?i)[?&]format=mp4(?:[&#]|$)");
     private static final Pattern MEDIA_PAGE = Pattern.compile(
             "(?i)https?://(?:www\\.)?reddit\\.com/media/?\\?([^#]*)(?:#.*)?");
@@ -74,25 +71,18 @@ public final class RedditMediaLinks {
         return url;
     }
 
-    public static boolean openVideo(Activity activity) {
-        return open(activity, true);
-    }
-
-    public static boolean openImage(Activity activity) {
-        return open(activity, false);
-    }
-
-    private static boolean open(Activity activity, boolean video) {
-        Intent intent = activity.getIntent();
-        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return false;
-        String link = intent.getDataString();
-        String url = video ? videoUrl(link) : imageUrl(link);
+    static boolean open(Activity activity, String link, boolean findPost) {
+        String url = videoUrl(link);
+        boolean video = url != null;
+        if (!video) url = imageUrl(link);
         if (url == null) return false;
 
         // Same handoff as UrlLinkClickManager for a media link tapped inside Relay.
         Intent preview = new Intent().setClassName(activity, "reddit.news.previews.ActivityPreview");
-        preview.putExtra(MEDIA_ID, mediaId(url, video));
-        preview.putExtra(IS_VIDEO, video);
+        if (findPost) {
+            preview.putExtra(MEDIA_ID, mediaId(url, video));
+            preview.putExtra(IS_VIDEO, video);
+        }
         RxBusPreviewIntent.d().h(new RxBusPreviewIntent.Media(url));
         activity.startActivity(preview);
         return true;
@@ -100,9 +90,10 @@ public final class RedditMediaLinks {
 
     static String mediaId(String url, boolean video) {
         if (url == null) return null;
-        if (!video && VIDEO_FORMAT.matcher(url).find()) return null;
         Matcher match = (video ? VIDEO : IMAGE).matcher(url);
-        return match.matches() ? match.group(video ? 2 : 1) : null;
+        if (!match.matches()) return null;
+        if (!video && !"gif".equalsIgnoreCase(match.group(2)) && VIDEO_FORMAT.matcher(url).find()) return null;
+        return match.group(video ? 2 : 1);
     }
 
     /**
@@ -115,6 +106,12 @@ public final class RedditMediaLinks {
         String mediaId = intent.getStringExtra(MEDIA_ID);
         if (mediaId == null || intent.hasExtra(POST_ID)) return;
         boolean video = intent.getBooleanExtra(IS_VIDEO, false);
+
+        String gallery = video ? null : GalleryLinks.postId(mediaId);
+        if (gallery != null) {
+            intent.putExtra(POST_ID, gallery);
+            return;
+        }
 
         Map<String, String> params = new HashMap<>();
         params.put("q", "url:" + mediaId);
@@ -161,13 +158,6 @@ public final class RedditMediaLinks {
         String id = intent.getStringExtra(POST_ID);
         if (id == null) return;
         intent.removeExtra(POST_ID);
-        player.startActivity(new Intent().setClassName(player, "reddit.news.WebAndComments")
-                .putExtra(MEDIA_THREAD, true)
-                .setData(Uri.parse("https://www.reddit.com/comments/" + id)));
-    }
-
-    public static boolean isMediaThread(Bundle arguments) {
-        Intent intent = arguments == null ? null : arguments.getParcelable("intent");
-        return intent != null && intent.getBooleanExtra(MEDIA_THREAD, false);
+        RedditLinks.openPost(player, id);
     }
 }

@@ -1,9 +1,6 @@
 package app.drbushytop.patches.relay.media
 
 import app.drbushytop.patches.relay.Relay
-import app.drbushytop.patches.relay.links.ExternalLinkFingerprint
-import app.drbushytop.patches.relay.links.mediaThreadPatch
-import app.drbushytop.patches.relay.links.openExternalMediaWith
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.bytecodePatch
@@ -15,7 +12,7 @@ import org.w3c.dom.Element
 internal const val REDDIT_MEDIA_CLASS = "Lapp/drbushytop/extension/relay/RedditMedia;"
 
 // Keep path restrictions separate from Relay's existing filter for Reddit posts.
-private val imageLinkFilterPatch = resourcePatch {
+internal val imageLinkFilterPatch = resourcePatch {
     execute {
         document("AndroidManifest.xml").use { manifest ->
             val activities = manifest.getElementsByTagName("activity")
@@ -34,7 +31,7 @@ private val imageLinkFilterPatch = resourcePatch {
             add("data", "scheme", "http")
             add("data", "host", "preview.redd.it")
             add("data", "host", "i.redd.it")
-            for (extension in listOf("jpg", "jpeg", "png", "webp")) {
+            for (extension in listOf("jpg", "jpeg", "png", "webp", "gif")) {
                 add("data", "pathPattern", "/.*\\.$extension")
             }
             router.appendChild(filter)
@@ -42,19 +39,11 @@ private val imageLinkFilterPatch = resourcePatch {
     }
 }
 
-@Suppress("unused")
-val openRedditImagesInViewerPatch = bytecodePatch(
-    name = "Open Reddit images in the image viewer",
-    description = "Opens i.redd.it and preview.redd.it images in Relay's viewer, including links " +
-        "from other apps. Press Back on a shared image to read the original post when Relay finds it. " +
-        "Also plays Reddit's MP4 copies of GIFs in Relay's video player.",
-    default = true,
-) {
+internal val openRedditImagesInViewerPatch = bytecodePatch {
     compatibleWith(*Relay.compatibility)
-    dependsOn(mediaThreadPatch, imageLinkFilterPatch)
+    extendWith(Relay.EXTENSION)
 
     execute {
-        ExternalLinkFingerprint.method.openExternalMediaWith("openImage")
         IsPlainImageUrlFingerprint.method.returnEarlyIf("isRedditImage")
         IsVideoFileUrlFingerprint.method.returnEarlyIf("isRedditVideo")
     }
